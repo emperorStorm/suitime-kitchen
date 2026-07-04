@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.suitime.kitchen.mapper.AuthMapper">
+
+    <resultMap id="UserMap" type="com.suitime.kitchen.entity.User">
+        <id column="id" property="id"/>
+        <result column="phone" property="phone"/>
+        <result column="nickname" property="nickname"/>
+        <result column="avatar_url" property="avatarUrl"/>
+        <result column="password_hash" property="passwordHash"/>
+        <result column="current_kitchen_id" property="currentKitchenId"/>
+    </resultMap>
+
+    <select id="countUsers" resultType="long">
+        select count(*) from st_user
+    </select>
+
+    <select id="selectUserById" resultMap="UserMap">
+        select id, phone, nickname, avatar_url, password_hash, current_kitchen_id
+        from st_user
+        where id = #{id}
+    </select>
+
+    <select id="selectUserByPhone" resultMap="UserMap">
+        select id, phone, nickname, avatar_url, password_hash, current_kitchen_id
+        from st_user
+        where phone = #{phone}
+    </select>
+
+    <insert id="insertUser" parameterType="com.suitime.kitchen.entity.User" useGeneratedKeys="true" keyProperty="id">
+        insert into st_user(phone, nickname, avatar_url, password_hash, current_kitchen_id)
+        values(#{phone}, #{nickname}, #{avatarUrl}, #{passwordHash}, #{currentKitchenId})
+    </insert>
+
+    <update id="updateCurrentKitchen">
+        update st_user
+        set current_kitchen_id = #{kitchenId}
+        where id = #{userId}
+    </update>
+
+    <select id="selectIdentityUserId" resultType="long">
+        select user_id
+        from st_user_identity
+        where provider = #{provider}
+          and openid = #{openid}
+        limit 1
+    </select>
+
+    <insert id="insertIdentity">
+        insert into st_user_identity(user_id, provider, openid)
+        values(#{userId}, #{provider}, #{openid})
+        on duplicate key update user_id = values(user_id)
+    </insert>
+</mapper>

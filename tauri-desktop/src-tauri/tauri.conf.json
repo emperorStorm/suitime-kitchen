@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "岁时厨房",
+  "version": "1.0.0",
+  "identifier": "com.suitime.kitchen",
+  "build": {
+    "beforeDevCommand": "cd ../../uni-client && npm run dev:h5",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "cd ../../uni-client && npm run build:h5",
+    "frontendDist": "../../uni-client/dist/build/h5"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "岁时厨房",
+        "width": 1180,
+        "height": 820,
+        "minWidth": 920,
+        "minHeight": 680
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": []
+  }
+}

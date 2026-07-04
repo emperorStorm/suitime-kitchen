@@ -1,0 +1,31 @@
+{
+  "pages": [
+    { "path": "pages/home/index", "style": { "navigationBarTitleText": "岁时厨房" } },
+    { "path": "pages/recipes/index", "style": { "navigationBarTitleText": "菜谱" } },
+    { "path": "pages/meal-plan/index", "style": { "navigationBarTitleText": "每日菜单" } },
+    { "path": "pages/profile/index", "style": { "navigationBarTitleText": "我的" } },
+    { "path": "pages/recipe-detail/index", "style": { "navigationBarTitleText": "菜谱详情" } },
+    { "path": "pages/category-manage/index", "style": { "navigationBarTitleText": "分类管理" } },
+    { "path": "pages/recipe-manage/index", "style": { "navigationBarTitleText": "维护菜谱" } },
+    { "path": "pages/recipe-poster/index", "style": { "navigationBarTitleText": "图文海报" } },
+    { "path": "pages/feedback/index", "style": { "navigationBarTitleText": "反馈" } }
+  ],
+  "tabBar": {
+    "color": "#6d7468",
+    "selectedColor": "#2f8b57",
+    "backgroundColor": "#fffaf1",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "食光" },
+      { "pagePath": "pages/recipes/index", "text": "菜谱" },
+      { "pagePath": "pages/meal-plan/index", "text": "计划" },
+      { "pagePath": "pages/profile/index", "text": "我的" }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "岁时厨房",
+    "navigationBarBackgroundColor": "#fffaf1",
+    "backgroundColor": "#f7f3ea"
+  }
+}

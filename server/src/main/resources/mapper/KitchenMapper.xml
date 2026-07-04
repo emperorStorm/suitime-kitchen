@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.suitime.kitchen.mapper.KitchenMapper">
+
+    <resultMap id="KitchenMap" type="com.suitime.kitchen.entity.Kitchen">
+        <id column="id" property="id"/>
+        <result column="owner_user_id" property="ownerUserId"/>
+        <result column="name" property="name"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <resultMap id="KitchenMemberMap" type="com.suitime.kitchen.entity.KitchenMember">
+        <id column="id" property="id"/>
+        <result column="kitchen_id" property="kitchenId"/>
+        <result column="user_id" property="userId"/>
+        <result column="role" property="role"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <resultMap id="CategoryMap" type="com.suitime.kitchen.entity.Category">
+        <id column="id" property="id"/>
+        <result column="kitchen_id" property="kitchenId"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="sort" property="sort"/>
+        <result column="color" property="color"/>
+        <result column="enabled" property="enabled"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <resultMap id="RecipeMap" type="com.suitime.kitchen.entity.Recipe">
+        <id column="id" property="id"/>
+        <result column="kitchen_id" property="kitchenId"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="category_name" property="categoryName"/>
+        <result column="name" property="name"/>
+        <result column="summary" property="summary"/>
+        <result column="image" property="image"/>
+        <result column="image_cloud_path" property="imageCloudPath"/>
+        <result column="real_image" property="realImage"/>
+        <result column="real_image_cloud_path" property="realImageCloudPath"/>
+        <result column="real_image_thumb" property="realImageThumb"/>
+        <result column="real_image_thumb_cloud_path" property="realImageThumbCloudPath"/>
+        <result column="stars" property="stars"/>
+        <result column="cook_time" property="cookTime"/>
+        <result column="difficulty" property="difficulty"/>
+        <result column="servings" property="servings"/>
+        <result column="poster_title" property="posterTitle"/>
+        <result column="poster_author" property="posterAuthor"/>
+        <result column="poster_note" property="posterNote"/>
+        <result column="tags_json" property="tagsJson"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <resultMap id="IngredientMap" type="com.suitime.kitchen.entity.Ingredient">
+        <result column="name" property="name"/>
+        <result column="amount" property="amount"/>
+        <result column="note" property="note"/>
+        <result column="poster_label" property="posterLabel"/>
+    </resultMap>
+
+    <resultMap id="StepMap" type="com.suitime.kitchen.entity.RecipeStep">
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="tips" property="tips"/>
+        <result column="poster_text" property="posterText"/>
+    </resultMap>
+
+    <resultMap id="FeedbackMap" type="com.suitime.kitchen.entity.Feedback">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="kitchen_id" property="kitchenId"/>
+        <result column="kitchen_name" property="kitchenName"/>
+        <result column="content" property="content"/>
+        <result column="contact" property="contact"/>
+        <result column="status" property="status"/>
+        <result column="reply" property="reply"/>
+    </resultMap>
+
+    <resultMap id="DatePlanRowMap" type="com.suitime.kitchen.dto.DatePlanRow">
+        <result column="kitchen_id" property="kitchenId"/>
+        <result column="plan_date" property="planDate"/>
+        <result column="recipe_id" property="recipeId"/>
+    </resultMap>
+
+    <resultMap id="DatePlanItemMap" type="com.suitime.kitchen.dto.KitchenDtos$DatePlanItemResp">
+        <result column="kitchen_id" property="kitchenId"/>
+        <result column="date" property="date"/>
+        <result column="recipe_id" property="recipeId"/>
+        <result column="recipe_name" property="recipeName"/>
+        <result column="thumb_image" property="thumbImage"/>
+    </resultMap>
+
+    <select id="countKitchens" resultType="long">
+        select count(*) from st_kitchen
+    </select>
+
+    <select id="selectKitchensByUser" resultMap="KitchenMap">
+        select k.id, k.owner_user_id, k.name, k.status
+        from st_kitchen k
+        inner join st_kitchen_member m on m.kitchen_id = k.id
+        where m.user_id = #{userId}
+          and m.status = 1
+        <if test="status != null">
+          and k.status = #{status}
+        </if>
+        <if test="status == null">
+          and k.status = 1
+        </if>
+        <if test="keyword != null and keyword != ''">
+          and (k.name like concat('%', #{keyword}, '%') or cast(k.id as char) like concat('%', #{keyword}, '%'))
+        </if>
+        order by k.id asc
+    </select>
+
+    <select id="selectKitchenById" resultMap="KitchenMap">
+        select id, owner_user_id, name, status
+        from st_kitchen
+        where id = #{id}
+    </select>
+
+    <insert id="insertKitchen" parameterType="com.suitime.kitchen.entity.Kitchen" useGeneratedKeys="true" keyProperty="id">
+        insert into st_kitchen(owner_user_id, name, status)
+        values(#{ownerUserId}, #{name}, #{status})
+    </insert>
+
+    <update id="updateKitchen" parameterType="com.suitime.kitchen.entity.Kitchen">
+        update st_kitchen
+        set name = #{name},
+            status = #{status}
+        where id = #{id}
+    </update>
+
+    <insert id="insertMember" parameterType="com.suitime.kitchen.entity.KitchenMember" useGeneratedKeys="true" keyProperty="id">
+        insert into st_kitchen_member(kitchen_id, user_id, role, status)
+        values(#{kitchenId}, #{userId}, #{role}, #{status})
+        on duplicate key update role = values(role), status = values(status)
+    </insert>
+
+    <select id="selectMembersByKitchen" resultMap="KitchenMemberMap">
+        select id, kitchen_id, user_id, role, status
+        from st_kitchen_member
+        where kitchen_id = #{kitchenId}
+        order by id asc
+    </select>
+
+    <select id="countActiveMember" resultType="int">
+        select count(*)
+        from st_kitchen_member
+        where user_id = #{userId}
+          and kitchen_id = #{kitchenId}
+          and status = 1
+    </select>
+
+    <select id="selectCategoryById" resultMap="CategoryMap">
+        select id, kitchen_id, name, description, sort, color, enabled, status
+        from st_category
+        where id = #{id}
+    </select>
+
+    <select id="selectCategories" resultMap="CategoryMap">
+        select id, kitchen_id, name, description, sort, color, enabled, status
+        from st_category
+        where kitchen_id = #{kitchenId}
+        <if test="activeOnly">
+          and status = 1
+        </if>
+        order by sort asc, id asc
+    </select>
+
+    <insert id="insertCategory" parameterType="com.suitime.kitchen.entity.Category" useGeneratedKeys="true" keyProperty="id">
+        insert into st_category(kitchen_id, name, description, sort, color, enabled, status)
+        values(#{kitchenId}, #{name}, #{description}, #{sort}, #{color}, #{enabled}, #{status})
+    </insert>
+
+    <update id="updateCategory" parameterType="com.suitime.kitchen.entity.Category">
+        update st_category
+        set kitchen_id = #{kitchenId},
+            name = #{name},
+            description = #{description},
+            sort = #{sort},
+            color = #{color},
+            enabled = #{enabled},
+            status = #{status}
+        where id = #{id}
+    </update>
+
+    <update id="softDeleteCategory">
+        update st_category set status = 0 where id = #{id}
+    </update>
+
+    <sql id="RecipeColumns">
+        r.id, r.kitchen_id, r.category_id, c.name as category_name, r.name, r.summary,
+        r.image, r.image_cloud_path, r.real_image, r.real_image_cloud_path,
+        r.real_image_thumb, r.real_image_thumb_cloud_path, r.stars, r.cook_time,
+        r.difficulty, r.servings, r.poster_title, r.poster_author, r.poster_note,
+        r.tags_json, r.status
+    </sql>
+
+    <select id="selectRecipeById" resultMap="RecipeMap">
+        select <include refid="RecipeColumns"/>
+        from st_recipe r
+        left join st_category c on c.id = r.category_id
+        where r.id = #{id}
+    </select>
+
+    <select id="selectRecipes" resultMap="RecipeMap">
+        select <include refid="RecipeColumns"/>
+        from st_recipe r
+        left join st_category c on c.id = r.category_id
+        where r.kitchen_id = #{kitchenId}
+        <if test="categoryId != null">
+          and r.category_id = #{categoryId}
+        </if>
+        <if test="status != null">
+          and r.status = #{status}
+        </if>
+        <if test="status == null">
+          and r.status = 1
+        </if>
+        <if test="keyword != null and keyword != ''">
+          and (r.name like concat('%', #{keyword}, '%') or r.summary like concat('%', #{keyword}, '%'))
+        </if>
+        order by r.id desc
+    </select>
+
+    <insert id="insertRecipe" useGeneratedKeys="true" keyProperty="recipe.id">
+        insert into st_recipe(kitchen_id, category_id, name, summary, image, image_cloud_path,
+                              real_image, real_image_cloud_path, real_image_thumb, real_image_thumb_cloud_path,
+                              stars, cook_time, difficulty, servings, poster_title, poster_author,
+                              poster_note, tags_json, status)
+        values(#{recipe.kitchenId}, #{recipe.categoryId}, #{recipe.name}, #{recipe.summary},
+               #{recipe.image}, #{recipe.imageCloudPath}, #{recipe.realImage}, #{recipe.realImageCloudPath},
+               #{recipe.realImageThumb}, #{recipe.realImageThumbCloudPath}, #{recipe.stars},
+               #{recipe.cookTime}, #{recipe.difficulty}, #{recipe.servings}, #{recipe.posterTitle},
+               #{recipe.posterAuthor}, #{recipe.posterNote}, #{tagsJson}, #{recipe.status})
+    </insert>
+
+    <update id="updateRecipe">
+        update st_recipe
+        set kitchen_id = #{recipe.kitchenId},
+            category_id = #{recipe.categoryId},
+            name = #{recipe.name},
+            summary = #{recipe.summary},
+            image = #{recipe.image},
+            image_cloud_path = #{recipe.imageCloudPath},
+            real_image = #{recipe.realImage},
+            real_image_cloud_path = #{recipe.realImageCloudPath},
+            real_image_thumb = #{recipe.realImageThumb},
+            real_image_thumb_cloud_path = #{recipe.realImageThumbCloudPath},
+            stars = #{recipe.stars},
+            cook_time = #{recipe.cookTime},
+            difficulty = #{recipe.difficulty},
+            servings = #{recipe.servings},
+            poster_title = #{recipe.posterTitle},
+            poster_author = #{recipe.posterAuthor},
+            poster_note = #{recipe.posterNote},
+            tags_json = #{tagsJson},
+            status = #{recipe.status}
+        where id = #{recipe.id}
+    </update>
+
+    <update id="softDeleteRecipe">
+        update st_recipe set status = 0 where id = #{id}
+    </update>
+
+    <delete id="deleteRecipeIngredients">
+        delete from st_recipe_ingredient where recipe_id = #{recipeId}
+    </delete>
+
+    <insert id="insertRecipeIngredient">
+        insert into st_recipe_ingredient(recipe_id, name, amount, note, poster_label, sort)
+        values(#{recipeId}, #{item.name}, #{item.amount}, #{item.note}, #{item.posterLabel}, #{sort})
+    </insert>
+
+    <select id="selectRecipeIngredients" resultMap="IngredientMap">
+        select name, amount, note, poster_label
+        from st_recipe_ingredient
+        where recipe_id = #{recipeId}
+        order by sort asc, id asc
+    </select>
+
+    <delete id="deleteRecipeSteps">
+        delete from st_recipe_step where recipe_id = #{recipeId}
+    </delete>
+
+    <insert id="insertRecipeStep">
+        insert into st_recipe_step(recipe_id, title, description, tips, poster_text, sort)
+        values(#{recipeId}, #{item.title}, #{item.description}, #{item.tips}, #{item.posterText}, #{sort})
+    </insert>
+
+    <select id="selectRecipeSteps" resultMap="StepMap">
+        select title, description, tips, poster_text
+        from st_recipe_step
+        where recipe_id = #{recipeId}
+        order by sort asc, id asc
+    </select>
+
+    <insert id="insertDatePlan">
+        insert into st_date_plan(kitchen_id, plan_date, recipe_id, sort)
+        values(#{kitchenId}, #{date}, #{recipeId}, 0)
+        on duplicate key update update_time = current_timestamp
+    </insert>
+
+    <delete id="deleteDatePlan">
+        delete from st_date_plan
+        where kitchen_id = #{kitchenId}
+          and plan_date = #{date}
+          and recipe_id = #{recipeId}
+    </delete>
+
+    <delete id="deleteDatePlanByRecipe">
+        delete from st_date_plan where recipe_id = #{recipeId}
+    </delete>
+
+    <select id="selectDatePlanRows" resultMap="DatePlanRowMap">
+        select kitchen_id, date_format(plan_date, '%Y-%m-%d') as plan_date, recipe_id
+        from st_date_plan
+        where kitchen_id = #{kitchenId}
+        order by plan_date asc, sort asc, id asc
+    </select>
+
+    <select id="selectDatePlanItems" resultMap="DatePlanItemMap">
+        select p.kitchen_id,
+               date_format(p.plan_date, '%Y-%m-%d') as date,
+               p.recipe_id,
+               r.name as recipe_name,
+               coalesce(nullif(r.real_image_thumb, ''), nullif(r.real_image, ''), nullif(r.image, ''), '/static/recipe-placeholder.svg') as thumb_image
+        from st_date_plan p
+        inner join st_recipe r on r.id = p.recipe_id and r.status = 1
+        where p.kitchen_id = #{kitchenId}
+          and p.plan_date = #{date}
+        order by p.sort asc, p.id asc
+    </select>
+
+    <insert id="insertFeedback" parameterType="com.suitime.kitchen.entity.Feedback" useGeneratedKeys="true" keyProperty="id">
+        insert into st_feedback(user_id, kitchen_id, kitchen_name, content, contact, status, reply)
+        values(#{userId}, #{kitchenId}, #{kitchenName}, #{content}, #{contact}, #{status}, #{reply})
+    </insert>
+
+    <select id="selectFeedbacks" resultMap="FeedbackMap">
+        select id, user_id, kitchen_id, kitchen_name, content, contact, status, reply
+        from st_feedback
+        where 1 = 1
+        <if test="status != null and status != ''">
+          and status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+          and (content like concat('%', #{keyword}, '%')
+               or contact like concat('%', #{keyword}, '%')
+               or kitchen_name like concat('%', #{keyword}, '%'))
+        </if>
+        order by id desc
+    </select>
+
+    <select id="selectFeedbackById" resultMap="FeedbackMap">
+        select id, user_id, kitchen_id, kitchen_name, content, contact, status, reply
+        from st_feedback
+        where id = #{id}
+    </select>
+
+    <update id="updateFeedback">
+        update st_feedback
+        set status = #{status},
+            reply = #{reply}
+        where id = #{id}
+    </update>
+
+    <select id="countCategoriesByOwner" resultType="long">
+        select count(*)
+        from st_category c
+        inner join st_kitchen k on k.id = c.kitchen_id
+        where k.owner_user_id = #{userId}
+          and c.status = 1
+          and k.status = 1
+    </select>
+
+    <select id="countRecipesByOwner" resultType="long">
+        select count(*)
+        from st_recipe r
+        inner join st_kitchen k on k.id = r.kitchen_id
+        where k.owner_user_id = #{userId}
+          and r.status = 1
+          and k.status = 1
+    </select>
+
+    <select id="countTodayPlansByOwner" resultType="long">
+        select count(*)
+        from st_date_plan p
+        inner join st_kitchen k on k.id = p.kitchen_id
+        inner join st_recipe r on r.id = p.recipe_id
+        where k.owner_user_id = #{userId}
+          and p.plan_date = #{date}
+          and k.status = 1
+          and r.status = 1
+    </select>
+
+    <select id="countPendingFeedback" resultType="long">
+        select count(*) from st_feedback where status in ('new', 'processing')
+    </select>
+</mapper>

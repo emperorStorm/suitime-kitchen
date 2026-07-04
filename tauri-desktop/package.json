@@ -1,0 +1,15 @@
+{
+  "name": "suitime-kitchen-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cd ../uni-client && npm run dev:h5",
+    "build:web": "cd ../uni-client && npm run build:h5",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "npm run build:web && tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

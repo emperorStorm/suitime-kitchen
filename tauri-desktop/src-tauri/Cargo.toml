@@ -1,0 +1,17 @@
+[package]
+name = "suitime-kitchen-desktop"
+version = "1.0.0"
+description = "Suitime Kitchen desktop shell"
+authors = ["wangjun"]
+edition = "2021"
+
+[lib]
+name = "suitime_kitchen_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-shell = "2"

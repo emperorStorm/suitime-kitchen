@@ -1,0 +1,121 @@
+:root {
+  color: #25312b;
+  background: #f5f6f2;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 1024px;
+  margin: 0;
+  background: #f5f6f2;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.page-title h1 {
+  margin: 0;
+  color: #1f2b25;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.panel {
+  padding: 18px;
+  border: 1px solid #dfe4d7;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.filter-bar {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.table-cover {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border: 1px solid #e5e9df;
+  border-radius: 6px;
+  background: #f5f6f2;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.form-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dynamic-row {
+  display: grid;
+  gap: 8px;
+  align-items: start;
+  margin-bottom: 8px;
+}
+
+.ingredient-row {
+  grid-template-columns: 1fr 1fr 1.2fr 1fr 72px;
+}
+
+.step-row {
+  grid-template-columns: 150px 1.4fr 1fr 1fr 72px;
+}
+
+.mono {
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.subtle {
+  color: #6b756f;
+}
+
+.danger-text {
+  color: #b42318;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stat-card {
+  min-height: 112px;
+  padding: 16px;
+  border: 1px solid #dfe4d7;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.stat-card strong {
+  display: block;
+  margin-top: 10px;
+  color: #1f2b25;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.stat-card span {
+  color: #6b756f;
+  font-size: 13px;
+}

@@ -1,0 +1,16 @@
+import { request } from './request'
+
+export const getContext = () => request({ url: '/api/kitchen/context' })
+export const createKitchen = (data) => request({ url: '/api/kitchen/kitchen', method: 'POST', data })
+export const switchKitchen = (id) => request({ url: `/api/kitchen/kitchen/${id}/switch`, method: 'POST' })
+export const listCategories = (kitchenId) => request({ url: '/api/kitchen/category', data: { kitchenId } })
+export const saveCategory = (data) => request({ url: data.id ? `/api/kitchen/category/${data.id}` : '/api/kitchen/category', method: data.id ? 'PUT' : 'POST', data })
+export const deleteCategory = (id) => request({ url: `/api/kitchen/category/${id}`, method: 'DELETE' })
+export const listRecipes = (params) => request({ url: '/api/kitchen/recipe', data: params })
+export const getRecipe = (id) => request({ url: `/api/kitchen/recipe/${id}` })
+export const saveRecipe = (data) => request({ url: data.id ? `/api/kitchen/recipe/${data.id}` : '/api/kitchen/recipe', method: data.id ? 'PUT' : 'POST', data })
+export const deleteRecipe = (id) => request({ url: `/api/kitchen/recipe/${id}`, method: 'DELETE' })
+export const addDatePlan = (data) => request({ url: '/api/kitchen/date-plan', method: 'POST', data })
+export const removeDatePlan = (data) => request({ url: '/api/kitchen/date-plan', method: 'DELETE', data })
+export const shoppingList = (kitchenId, date) => request({ url: '/api/kitchen/shopping-list', data: { kitchenId, date } })
+export const submitFeedback = (data) => request({ url: '/api/kitchen/feedback', method: 'POST', data })
