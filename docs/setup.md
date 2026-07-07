@@ -27,11 +27,17 @@ mvn spring-boot:run
 export SUITIME_DB_URL='jdbc:mysql://localhost:3306/suitime_kitchen?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai'
 export SUITIME_DB_USER=root
 export SUITIME_DB_PASSWORD=
-export SUITIME_UPLOAD_DIR=data/uploads
 export SUITIME_PUBLIC_BASE_URL=http://localhost:8080
+export SUITIME_UPLOAD_DIR=data/uploads
+export SUITIME_OSS_ENDPOINT=oss-cn-hangzhou.aliyuncs.com
+export SUITIME_OSS_REGION=cn-hangzhou
+export SUITIME_OSS_BUCKET=suitime-kitchen
+export SUITIME_OSS_ACCESS_KEY_ID=你的AccessKeyId
+export SUITIME_OSS_ACCESS_KEY_SECRET=你的AccessKeySecret
+export SUITIME_OSS_PUBLIC_BASE_URL=https://suitime-kitchen.oss-cn-hangzhou.aliyuncs.com
 ```
 
-首次启动会自动创建默认账号和示例厨房数据。登录 token 为运行时会话，重启后需要重新登录。
+首次启动会自动创建默认账号和示例厨房数据。登录 token 为运行时会话，重启后需要重新登录。新上传图片会写入阿里云 OSS，`SUITIME_UPLOAD_DIR` 仅用于兼容旧本地文件记录。
 
 ## UniApp
 

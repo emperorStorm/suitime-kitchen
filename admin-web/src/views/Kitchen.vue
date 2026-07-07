@@ -1,7 +1,11 @@
 <template>
   <div>
     <div class="page-title">
-      <h1>厨房管理</h1>
+      <div>
+        <span class="page-eyebrow">Kitchen</span>
+        <h1>厨房管理</h1>
+        <p>维护厨房基础信息、启停状态与成员关系。</p>
+      </div>
       <a-button type="primary" @click="openCreate">创建厨房</a-button>
     </div>
     <div class="panel">

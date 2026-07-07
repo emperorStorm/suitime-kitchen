@@ -1,7 +1,11 @@
 <template>
   <div>
     <div class="page-title">
-      <h1>分类管理</h1>
+      <div>
+        <span class="page-eyebrow">Category</span>
+        <h1>分类管理</h1>
+        <p>按厨房维护菜谱分类、排序、颜色和启用状态。</p>
+      </div>
       <a-button type="primary" :disabled="!selectedKitchenId" @click="openCreate">添加分类</a-button>
     </div>
     <div class="panel">

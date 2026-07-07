@@ -12,15 +12,16 @@
         <result column="content_type" property="contentType"/>
         <result column="size" property="size"/>
         <result column="module" property="module"/>
+        <result column="storage_type" property="storageType"/>
     </resultMap>
 
     <insert id="insertFile" parameterType="com.suitime.kitchen.entity.FileResource">
         insert into st_file_resource(id, url, storage_path, original_name, content_type, size, module, storage_type)
-        values(#{id}, #{url}, #{path}, #{originalName}, #{contentType}, #{size}, #{module}, 'local')
+        values(#{id}, #{url}, #{path}, #{originalName}, #{contentType}, #{size}, #{module}, #{storageType})
     </insert>
 
     <select id="selectFileById" resultMap="FileResourceMap">
-        select id, url, storage_path, original_name, content_type, size, module
+        select id, url, storage_path, original_name, content_type, size, module, storage_type
         from st_file_resource
         where id = #{id}
     </select>

@@ -1,19 +1,19 @@
 # suitime-kitchen
 
-岁时厨房全栈多端工程，包含 SpringBoot 后端、UniApp 多端前端、Tauri 桌面壳和项目文档。
+Suitime Kitchen is a full-stack, multi-platform project for the Chinese product "岁岁食光小厨房". It includes a Spring Boot backend, a UniApp multi-platform client, a Vue 3 admin web app, a Tauri desktop shell, and project documentation.
 
-## 目录
+## Structure
 
 ```text
 suitime-kitchen/
-├── server/          # Java SpringBoot API 服务
-├── uni-client/      # UniApp 多端客户端
-├── admin-web/       # Vue3 PC 后台管理端
-├── tauri-desktop/   # Tauri 桌面端壳工程
-└── docs/            # 接口、部署和打包文档
+├── server/          # Java Spring Boot API service
+├── uni-client/      # UniApp multi-platform client
+├── admin-web/       # Vue 3 PC admin web app
+├── tauri-desktop/   # Tauri desktop shell
+└── docs/            # API, deployment, and packaging docs
 ```
 
-## 本地启动
+## Local Development
 
 ```bash
 cd server
@@ -38,26 +38,26 @@ npm install
 npm run tauri:dev
 ```
 
-默认后端地址为 `http://localhost:8080`。UniApp 可通过 `uni-client/src/config/env.js` 调整，管理端可通过 `admin-web/.env.local` 配置 `VITE_API_BASE_URL`。当前 UniApp CLI 工程的真实源码入口在 `uni-client/src/`。
+The default backend URL is `http://localhost:8080`. The UniApp client can be configured in `uni-client/src/config/env.js`, and the admin web app can configure `VITE_API_BASE_URL` through `admin-web/.env.local`. The actual source entry for the UniApp CLI project is under `uni-client/src/`.
 
-## 当前能力
+## Features
 
-- 账号注册、登录、用户信息、微信 OpenID 绑定。
-- 厨房、分类、菜谱、用料、步骤、每日菜单、购物清单、反馈。
-- 真实图、缩略图、卡通图统一走后端上传接口。
-- `/api/suisui/action` 兼容旧小程序 action 调用。
-- H5、微信小程序、App、桌面端共用 `uni-client` 业务代码。
-- PC 后台管理端支持厨房、分类、菜谱、每日菜单、反馈和首页统计。
+- Account registration, login, user profile, and WeChat OpenID binding.
+- Kitchens, categories, recipes, ingredients, steps, daily meal plans, shopping lists, and feedback.
+- Original images, thumbnails, and cartoon images are uploaded through the unified backend upload API.
+- `/api/suisui/action` keeps compatibility with legacy mini program action calls.
+- H5, WeChat Mini Program, App, and desktop clients share the same `uni-client` business code.
+- The PC admin web app supports kitchens, categories, recipes, daily meal plans, feedback, and dashboard statistics.
 
-## 当前边界
+## Current Boundaries
 
-- 后端使用 MySQL 8+ 真落库，首次启动会按 `server/src/main/resources/schema.sql` 初始化核心表结构。
-- 登录 token 仍是运行时会话，服务重启后需要重新登录，业务数据不会丢失。
-- 文件上传默认存到 `server/data/uploads`，生产环境可在同一接口契约下切换到 MinIO 或其他对象存储。
+- The backend uses MySQL 8+ for real persistence. On first startup, it initializes core tables from `server/src/main/resources/schema.sql`.
+- Login tokens are still runtime sessions. Users need to log in again after a backend restart, but business data is preserved.
+- New file uploads are stored in Aliyun OSS through the backend upload API. Legacy local records can still be read from `server/data/uploads`.
 
-## 平台说明
+## Platform Notes
 
-- 安卓、iOS、小程序、H5 由 UniApp 输出。
-- Windows、macOS 由 Tauri 加载 H5 产物。
-- 鸿蒙移动端需要按 DCloud/HBuilderX/DevEco 当前工具链单独验证。
-- 鸿蒙桌面端不是 Tauri 官方承诺目标，后续需要单独立项验证。
+- Android, iOS, WeChat Mini Program, and H5 are built from UniApp.
+- Windows and macOS are provided through Tauri loading the H5 build.
+- HarmonyOS mobile support must be verified separately against the current DCloud, HBuilderX, and DevEco toolchain.
+- HarmonyOS desktop is not an officially guaranteed Tauri target and requires a separate validation plan.

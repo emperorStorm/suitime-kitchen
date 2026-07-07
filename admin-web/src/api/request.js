@@ -59,3 +59,10 @@ client.interceptors.response.use(
 )
 
 export const request = client
+
+export function uploadFile(file, module = 'recipe') {
+  const data = new FormData()
+  data.append('file', file)
+  data.append('module', module)
+  return client.post('/api/file/upload', data)
+}

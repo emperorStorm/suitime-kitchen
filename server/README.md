@@ -38,4 +38,13 @@ mysql -uroot -p -e "create database if not exists suitime_kitchen default charac
 
 当前版本使用 MySQL + MyBatis 持久化业务数据，首次启动会初始化表结构和默认账号。登录 token 是运行时会话，服务重启后需要重新登录。
 
-文件服务通过 `ObjectStorageService` 抽象访问，当前实现是本地磁盘；生产环境切 MinIO 时新增实现并保持 `/api/file/*` 契约不变。
+文件服务通过 `ObjectStorageService` 抽象访问，新上传文件写入阿里云 OSS，旧本地文件记录仍按原路径兼容读取。启动前需要配置：
+
+```bash
+export SUITIME_OSS_ENDPOINT=oss-cn-hangzhou.aliyuncs.com
+export SUITIME_OSS_REGION=cn-hangzhou
+export SUITIME_OSS_BUCKET=suitime-kitchen
+export SUITIME_OSS_ACCESS_KEY_ID=你的AccessKeyId
+export SUITIME_OSS_ACCESS_KEY_SECRET=你的AccessKeySecret
+export SUITIME_OSS_PUBLIC_BASE_URL=https://suitime-kitchen.oss-cn-hangzhou.aliyuncs.com
+```

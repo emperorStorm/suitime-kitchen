@@ -1,11 +1,21 @@
 <template>
   <div>
     <div class="page-title">
-      <h1>每日菜单</h1>
+      <div>
+        <span class="page-eyebrow">Calendar</span>
+        <h1>每日菜单</h1>
+        <p>按厨房和日期安排菜谱，并自动汇总购物清单。</p>
+      </div>
       <a-button @click="loadPageData">刷新</a-button>
     </div>
     <div class="date-layout">
       <section class="panel">
+        <div class="section-title">
+          <div>
+            <h2>当天菜单</h2>
+            <p>{{ selectedDate }}</p>
+          </div>
+        </div>
         <div class="filter-bar date-filter">
           <a-select v-model:value="selectedKitchenId" placeholder="厨房" @change="onKitchenChange">
             <a-select-option v-for="item in kitchens" :key="item.id" :value="item.id">{{ item.name }}（{{ item.id }}）</a-select-option>
@@ -24,6 +34,12 @@
       </section>
 
       <section class="panel">
+        <div class="section-title">
+          <div>
+            <h2>加入菜谱</h2>
+            <p>从当前厨房菜谱中选择</p>
+          </div>
+        </div>
         <div class="filter-bar recipe-add-filter">
           <a-input-search v-model:value="keyword" placeholder="搜索菜谱加入当天菜单" allow-clear @search="loadRecipes" />
         </div>
@@ -38,8 +54,15 @@
     </div>
 
     <section class="panel shopping-panel">
-      <div class="page-title compact"><h1>购物清单</h1></div>
-      <a-tag v-for="item in shoppingItems" :key="item.name">{{ item.name }} x {{ item.count }}</a-tag>
+      <div class="section-title compact">
+        <div>
+          <h2>购物清单</h2>
+          <p>根据当天菜单用料汇总</p>
+        </div>
+      </div>
+      <div class="shopping-tags">
+        <a-tag v-for="item in shoppingItems" :key="item.name" color="blue">{{ item.name }} x {{ item.count }}</a-tag>
+      </div>
       <a-empty v-if="!shoppingItems.length" description="暂无食材" />
     </section>
   </div>
@@ -135,6 +158,31 @@ onMounted(loadPageData)
 
 .shopping-panel {
   margin-top: 16px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.section-title h2 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 17px;
+}
+
+.section-title p {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.shopping-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .compact {

@@ -25,6 +25,13 @@ mybatis:
 suitime:
   upload-dir: ${SUITIME_UPLOAD_DIR:data/uploads}
   public-base-url: ${SUITIME_PUBLIC_BASE_URL:http://localhost:8080}
+  oss:
+    endpoint: ${SUITIME_OSS_ENDPOINT:oss-cn-hangzhou.aliyuncs.com}
+    region: ${SUITIME_OSS_REGION:cn-hangzhou}
+    bucket: ${SUITIME_OSS_BUCKET:suitime-kitchen}
+    access-key-id: ${SUITIME_OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${SUITIME_OSS_ACCESS_KEY_SECRET:}
+    public-base-url: ${SUITIME_OSS_PUBLIC_BASE_URL:https://suitime-kitchen.oss-cn-hangzhou.aliyuncs.com}
 
 springdoc:
   api-docs:

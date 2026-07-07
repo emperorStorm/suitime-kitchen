@@ -1,7 +1,11 @@
 <template>
   <div>
     <div class="page-title">
-      <h1>反馈管理</h1>
+      <div>
+        <span class="page-eyebrow">Feedback</span>
+        <h1>反馈管理</h1>
+        <p>跟进用户提交的问题、建议和处理备注。</p>
+      </div>
       <a-button @click="loadFeedback">刷新</a-button>
     </div>
     <div class="panel">

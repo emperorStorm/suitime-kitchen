@@ -1,7 +1,11 @@
 <template>
   <div>
     <div class="page-title">
-      <h1>菜谱管理</h1>
+      <div>
+        <span class="page-eyebrow">Recipe</span>
+        <h1>菜谱管理</h1>
+        <p>维护菜谱封面、真实图片、用料步骤和海报字段。</p>
+      </div>
       <a-button type="primary" :disabled="!selectedKitchenId" @click="openCreate">添加菜谱</a-button>
     </div>
     <div class="panel">
@@ -65,23 +69,54 @@
           </a-form-item>
           <a-form-item label="标签"><a-select v-model:value="form.tags" mode="tags" /></a-form-item>
         </div>
-        <a-divider orientation="left">图片字段</a-divider>
-        <div class="form-grid three">
-          <a-form-item label="卡通图 image"><a-input v-model:value="form.image" /></a-form-item>
-          <a-form-item label="卡通图 CloudPath"><a-input v-model:value="form.imageCloudPath" /></a-form-item>
-          <a-form-item label="真实图 realImage"><a-input v-model:value="form.realImage" /></a-form-item>
-          <a-form-item label="真实图 CloudPath"><a-input v-model:value="form.realImageCloudPath" /></a-form-item>
-          <a-form-item label="真实图缩略图"><a-input v-model:value="form.realImageThumb" /></a-form-item>
-          <a-form-item label="缩略图 CloudPath"><a-input v-model:value="form.realImageThumbCloudPath" /></a-form-item>
-        </div>
-        <a-divider orientation="left">海报信息</a-divider>
-        <div class="form-grid three">
-          <a-form-item label="海报标题"><a-input v-model:value="form.posterTitle" /></a-form-item>
-          <a-form-item label="海报作者"><a-input v-model:value="form.posterAuthor" /></a-form-item>
-          <a-form-item label="海报备注"><a-input v-model:value="form.posterNote" /></a-form-item>
-        </div>
-        <a-divider orientation="left">用料</a-divider>
-        <a-button size="small" @click="addIngredient">添加用料</a-button>
+        <section class="form-section">
+          <div class="section-heading">
+            <strong>图片字段</strong>
+            <span>列表优先缩略图，详情优先真实图</span>
+          </div>
+          <div class="image-upload-grid">
+            <div v-for="item in imageUploadTargets" :key="item.urlField" class="image-upload-item">
+              <img class="image-upload-preview" :src="form[item.urlField] || PLACEHOLDER_IMAGE" alt="" />
+              <div class="image-upload-meta">
+                <strong>{{ item.label }}</strong>
+                <a-upload
+                  accept="image/*"
+                  :show-upload-list="false"
+                  :custom-request="options => uploadImage(options, item)"
+                >
+                  <a-button size="small" :loading="uploadingField === item.urlField">
+                    <template #icon><upload-outlined /></template>
+                    上传
+                  </a-button>
+                </a-upload>
+              </div>
+            </div>
+          </div>
+          <div class="form-grid three">
+            <a-form-item label="卡通图 image"><a-input v-model:value="form.image" /></a-form-item>
+            <a-form-item label="卡通图 CloudPath"><a-input v-model:value="form.imageCloudPath" /></a-form-item>
+            <a-form-item label="真实图 realImage"><a-input v-model:value="form.realImage" /></a-form-item>
+            <a-form-item label="真实图 CloudPath"><a-input v-model:value="form.realImageCloudPath" /></a-form-item>
+            <a-form-item label="真实图缩略图"><a-input v-model:value="form.realImageThumb" /></a-form-item>
+            <a-form-item label="缩略图 CloudPath"><a-input v-model:value="form.realImageThumbCloudPath" /></a-form-item>
+          </div>
+        </section>
+        <section class="form-section">
+          <div class="section-heading">
+            <strong>海报信息</strong>
+            <span>用于分享海报展示</span>
+          </div>
+          <div class="form-grid three">
+            <a-form-item label="海报标题"><a-input v-model:value="form.posterTitle" /></a-form-item>
+            <a-form-item label="海报作者"><a-input v-model:value="form.posterAuthor" /></a-form-item>
+            <a-form-item label="海报备注"><a-input v-model:value="form.posterNote" /></a-form-item>
+          </div>
+        </section>
+        <section class="form-section">
+          <div class="section-heading">
+            <strong>用料</strong>
+            <a-button size="small" @click="addIngredient">添加用料</a-button>
+          </div>
         <div v-for="(item, index) in form.ingredients" :key="index" class="dynamic-row ingredient-row">
           <a-input v-model:value="item.name" placeholder="食材" />
           <a-input v-model:value="item.amount" placeholder="用量" />
@@ -89,8 +124,12 @@
           <a-input v-model:value="item.posterLabel" placeholder="海报标签" />
           <a-button danger @click="removeIngredient(index)">删除</a-button>
         </div>
-        <a-divider orientation="left">步骤</a-divider>
-        <a-button size="small" @click="addStep">添加步骤</a-button>
+        </section>
+        <section class="form-section">
+          <div class="section-heading">
+            <strong>步骤</strong>
+            <a-button size="small" @click="addStep">添加步骤</a-button>
+          </div>
         <div v-for="(item, index) in form.steps" :key="index" class="dynamic-row step-row">
           <a-input v-model:value="item.title" placeholder="标题" />
           <a-textarea v-model:value="item.description" :rows="2" placeholder="步骤描述" />
@@ -98,6 +137,7 @@
           <a-input v-model:value="item.posterText" placeholder="海报文案" />
           <a-button danger @click="removeStep(index)">删除</a-button>
         </div>
+        </section>
       </a-form>
       <template #footer>
         <a-space>
@@ -122,7 +162,9 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
+import { UploadOutlined } from '@ant-design/icons-vue'
 import { createRecipe, deleteRecipe, getRecipe, listCategories, listKitchens, listRecipes, updateRecipe } from '../api/kitchen'
+import { uploadFile } from '../api/request'
 
 const kitchens = ref([])
 const categories = ref([])
@@ -130,6 +172,7 @@ const recipes = ref([])
 const selectedKitchenId = ref(null)
 const loading = ref(false)
 const saving = ref(false)
+const uploadingField = ref('')
 const drawerVisible = ref(false)
 const viewVisible = ref(false)
 const currentRecipe = ref(null)
@@ -144,6 +187,12 @@ const columns = [
   { title: '标签', key: 'tags' },
   { title: '状态', key: 'status', width: 100 },
   { title: '操作', key: 'action', width: 200 }
+]
+
+const imageUploadTargets = [
+  { label: '卡通图', urlField: 'image', pathField: 'imageCloudPath' },
+  { label: '真实图', urlField: 'realImage', pathField: 'realImageCloudPath' },
+  { label: '缩略图', urlField: 'realImageThumb', pathField: 'realImageThumbCloudPath' }
 ]
 
 function buildEmptyForm() {
@@ -237,6 +286,27 @@ async function saveRecipe() {
   }
 }
 
+async function uploadImage(options, target) {
+  const file = options.file
+  if (!file?.type?.startsWith('image/')) {
+    message.warning('请选择图片文件')
+    options.onError?.(new Error('请选择图片文件'))
+    return
+  }
+  uploadingField.value = target.urlField
+  try {
+    const resource = await uploadFile(file, 'recipe')
+    form[target.urlField] = resource.url || ''
+    form[target.pathField] = resource.path || ''
+    message.success('上传成功')
+    options.onSuccess?.(resource)
+  } catch (error) {
+    options.onError?.(error)
+  } finally {
+    uploadingField.value = ''
+  }
+}
+
 async function removeRecipe(id) {
   await deleteRecipe(id)
   message.success('已删除')
@@ -273,7 +343,60 @@ onMounted(loadAll)
   grid-template-columns: minmax(220px, 1fr) 180px 120px minmax(220px, 1fr);
 }
 
-.dynamic-row:first-of-type {
-  margin-top: 10px;
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.section-heading strong {
+  color: var(--color-text-primary);
+  font-size: 15px;
+}
+
+.section-heading span {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+}
+
+.image-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.image-upload-item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.image-upload-preview {
+  width: 72px;
+  height: 54px;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-soft);
+}
+
+.image-upload-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.image-upload-meta strong {
+  color: var(--color-text-primary);
+  font-size: 13px;
 }
 </style>

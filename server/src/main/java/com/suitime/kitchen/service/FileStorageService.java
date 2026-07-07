@@ -1,12 +1,16 @@
 package com.suitime.kitchen.service;
 
+import com.aliyun.oss.ClientException;
+import com.aliyun.oss.OSS;
+import com.aliyun.oss.OSSException;
+import com.aliyun.oss.model.ObjectMetadata;
 import com.suitime.kitchen.common.BusinessException;
 import com.suitime.kitchen.config.StorageProperties;
 import com.suitime.kitchen.entity.FileResource;
 import com.suitime.kitchen.mapper.FileResourceMapper;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -16,12 +20,17 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class FileStorageService implements ObjectStorageService {
 
+    private static final String OSS_STORAGE_TYPE = "oss";
+    private static final DateTimeFormatter DATE_PATH_FORMATTER = DateTimeFormatter.BASIC_ISO_DATE;
+
     private final StorageProperties properties;
     private final FileResourceMapper fileResourceMapper;
+    private final OSS ossClient;
 
-    public FileStorageService(StorageProperties properties, FileResourceMapper fileResourceMapper) {
+    public FileStorageService(StorageProperties properties, FileResourceMapper fileResourceMapper, OSS ossClient) {
         this.properties = properties;
         this.fileResourceMapper = fileResourceMapper;
+        this.ossClient = ossClient;
     }
 
     @Override
@@ -35,30 +44,36 @@ public class FileStorageService implements ObjectStorageService {
         }
         String id = UUID.randomUUID().toString().replace("-", "");
         String extension = resolveExtension(file.getOriginalFilename(), contentType);
-        String safeModule = clean(module).isBlank() ? "kitchen" : clean(module);
-        Path dir = Path.of(properties.getUploadDir(), safeModule);
-        Path target = dir.resolve(id + extension);
+        String safeModule = cleanPathSegment(module).isBlank() ? "kitchen" : cleanPathSegment(module);
+        String objectKey = safeModule + "/" + LocalDate.now().format(DATE_PATH_FORMATTER) + "/" + id + extension;
         try {
-            Files.createDirectories(dir);
-            file.transferTo(target);
-        } catch (IOException e) {
-            throw new BusinessException("文件保存失败：" + e.getMessage());
+            ObjectMetadata metadata = new ObjectMetadata();
+            metadata.setContentLength(file.getSize());
+            metadata.setContentType(contentType);
+            ossClient.putObject(properties.getOss().getBucket(), objectKey, file.getInputStream(), metadata);
+        } catch (IOException | OSSException | ClientException e) {
+            throw new BusinessException("文件上传 OSS 失败：" + e.getMessage());
         }
         FileResource resource = new FileResource();
         resource.setId(id);
         resource.setOriginalName(file.getOriginalFilename());
         resource.setContentType(contentType);
         resource.setModule(safeModule);
-        resource.setPath(target.toAbsolutePath().toString());
+        resource.setPath(objectKey);
         resource.setSize(file.getSize());
-        resource.setUrl(properties.getPublicBaseUrl() + "/api/file/" + id);
+        resource.setUrl(buildOssUrl(objectKey));
+        resource.setStorageType(OSS_STORAGE_TYPE);
         fileResourceMapper.insertFile(resource);
         return resource;
     }
 
     @Override
     public Resource load(String id) {
-        return new FileSystemResource(get(id).getPath());
+        FileResource file = get(id);
+        if (OSS_STORAGE_TYPE.equals(file.getStorageType())) {
+            throw new BusinessException("OSS 文件请使用访问地址打开");
+        }
+        return new FileSystemResource(file.getPath());
     }
 
     @Override
@@ -71,10 +86,11 @@ public class FileStorageService implements ObjectStorageService {
     }
 
     private String resolveExtension(String originalName, String contentType) {
-        String name = clean(originalName);
+        String name = trim(originalName);
         int dotIndex = name.lastIndexOf('.');
         if (dotIndex >= 0 && dotIndex < name.length() - 1) {
-            return name.substring(dotIndex).toLowerCase();
+            String extension = name.substring(dotIndex).toLowerCase().replaceAll("[^a-z0-9.]", "");
+            return ".".equals(extension) ? ".jpg" : extension;
         }
         if ("image/png".equals(contentType)) {
             return ".png";
@@ -85,7 +101,23 @@ public class FileStorageService implements ObjectStorageService {
         return ".jpg";
     }
 
-    private String clean(String value) {
+    private String cleanPathSegment(String value) {
+        return value == null ? "" : value.trim().replaceAll("[^a-zA-Z0-9_-]", "");
+    }
+
+    private String buildOssUrl(String objectKey) {
+        return trimEndSlash(properties.getOss().getPublicBaseUrl()) + "/" + objectKey;
+    }
+
+    private String trimEndSlash(String value) {
+        String text = trim(value);
+        while (text.endsWith("/")) {
+            text = text.substring(0, text.length() - 1);
+        }
+        return text;
+    }
+
+    private String trim(String value) {
         return value == null ? "" : value.trim();
     }
 }

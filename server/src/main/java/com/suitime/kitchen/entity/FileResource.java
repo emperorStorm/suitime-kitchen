@@ -9,6 +9,7 @@ public class FileResource {
     private String contentType;
     private long size;
     private String module;
+    private String storageType;
 
     public String getId() {
         return id;
@@ -64,5 +65,13 @@ public class FileResource {
 
     public void setModule(String module) {
         this.module = module;
+    }
+
+    public String getStorageType() {
+        return storageType;
+    }
+
+    public void setStorageType(String storageType) {
+        this.storageType = storageType;
     }
 }

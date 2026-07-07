@@ -89,7 +89,7 @@ Authorization: Bearer <token>
 ## 文件
 
 - `POST /api/file/upload`，表单字段：`file`、`module`。
-- `GET /api/file/{id}`。
+- `GET /api/file/{id}`：OSS 文件返回跳转地址，本地历史文件直接返回文件流。
 
 ## 旧小程序兼容
 
